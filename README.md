@@ -20,15 +20,15 @@ This repository contains the complete codebase for a comprehensive three-stage e
 
 ### Key Results Summary
 
-| Approach | Method | Features | Dims | Best Model | Accuracy | F1-Weighted | F1-Macro | Training Time |
-|----------|--------|----------|------|------------|----------|-------------|----------|---------------|
-| **Baseline** | BERT → LazyPredict | BERT embeddings | 768 | **SVC** | **74.85%** | **72.04%** | 61.51% | 38 min |
-| **Approach 4** ⭐ | Statistical → LazyPredict | Urgency + Impact + Stats | 12 | **LGBM** | **71.48%** | **71.59%** | 59.59% | 2 min |
-| **Approach 5** | Stat + Fuzzy → LazyPredict | Statistical + Fuzzy | 18 | **LGBM** | **71.22%** | **71.33%** | 59.70% | 8 min |
-| Approach 3 | BERT + Fuzzy → CNN → LazyPredict | Compressed features | 32 | SVC | 57.29% | 54.91% | 44.68% | 19 min |
-| Approach 1 | Pure Fuzzy | Categorical + Stats → Fuzzy | 6 | Fuzzy | 44.42% | 50.05% | 32.88% | 2 min |
-| Approach 2 | Optimized Fuzzy | BERT → Semantic → Fuzzy | 6 | Fuzzy | 7.37% | 5.44% | 3.62% | 2 min |
 
+| Approach | Method | Features | Best Model | Accuracy | F1-Macro | Time |
+|----------|--------|----------|------------|----------|----------|------|
+| **Approach 5** | Stat + Fuzzy → LazyPredict | 18 | LGBM | 71.22% | 59.70% | 8 min |
+| **Baseline (BERT)** | BERT → LazyPredict | 768 | RidgeClassifierCV | **68.94%** | **66.70%** | 38 min |
+| **Approach 4** | Statistical → LazyPredict | 12 | **RandomForest** | **68.14%** | **56.71%** | **4 min** |
+| Approach 3 | BERT + Fuzzy → CNN | 32 | SVC | 57.29% | 44.68% | 19 min |
+| Approach 1 | Pure Fuzzy | 6 | Fuzzy | 44.42% | 32.88% | 2 min |
+| Approach 2 | Optimized Fuzzy | 6 | Fuzzy | 7.37% | 3.62% | 2 min |
 
 ---
 
