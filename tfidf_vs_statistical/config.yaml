@@ -1,0 +1,235 @@
+# Fuzzy-Focused JIRA Priority Prediction - Configuration
+# All experiments share this configuration for reproducibility
+
+# Global Settings
+random_seed: 42
+project_name: "JIRA_Priority_Fuzzy_Study"
+
+# Data Paths
+data:
+  raw_file: "jira_data_INFUS.xls"
+  processed_dir: "data/processed"
+  splits_dir: "data/splits"
+  exp1_dir: "data/experiment1"
+  exp2_dir: "data/experiment2"
+
+# Train/Validation/Test Split
+split:
+  train_ratio: 0.70
+  val_ratio: 0.15
+  test_ratio: 0.15
+  stratify_column: "PRIORITY"
+
+# Priority Encoding (Ordinal)
+priority_encoding:
+  Trivial: 0
+  Minor: 1
+  Major: 2
+  Critical: 3
+  Blocker: 4
+
+# URGENCY and IMPACT Encoding (Ordinal)
+urgency_impact_encoding:
+  Unknown: 0
+  Low: 1
+  Medium: 2
+  High: 3
+
+# Features to Exclude
+excluded_features:
+  - "WAITING_HOURS_AT_CUSTOMER"
+  - "LOG_HOURS_TOTAL"
+  - "LOG_HOURS_DEVELOPMENT"
+  - "LOG_HOURS_TESTING"
+  - "LOG_HOURS_ANALYSIS"
+  - "RESOLUTIONDATE"  # Risk of data leakage
+
+# TF-IDF Parameters (Experiment 1)
+tfidf:
+  max_features: 500  # Per field (SUMMARY and DESCRIPTION separately)
+  min_df: 2
+  max_df: 0.95
+  ngram_range: [1, 2]
+  lowercase: true
+  analyzer: "word"
+  
+  # Stopwords
+  stopwords:
+    turkish:
+      - "bir"
+      - "ve"
+      - "bu"
+      - "ile"
+      - "için"
+      - "da"
+      - "de"
+      - "mi"
+      - "mu"
+      - "mı"
+      - "mü"
+      - "olan"
+      - "olarak"
+      - "ama"
+      - "ancak"
+      - "çok"
+      - "daha"
+      - "gibi"
+      - "her"
+      - "ise"
+      - "kadar"
+      - "ne"
+      - "hem"
+      - "ya"
+      - "veya"
+      - "şey"
+      - "sonra"
+      - "artık"
+      - "biz"
+      - "ben"
+      - "sen"
+      - "o"
+      - "biri"
+      - "birkaç"
+      - "bazı"
+      - "hiç"
+      - "şu"
+    # English stopwords will be loaded from NLTK
+
+# SMOTE Parameters
+smote:
+  sampling_strategy: "auto"  # Balance all classes to majority
+  k_neighbors: 5
+  random_state: 42
+
+# Statistical Text Features (Experiment 2)
+statistical_features:
+  summary:
+    - "word_count"
+    - "char_count"
+    - "unique_word_count"
+    - "contains_digits"
+    - "uppercase_ratio"
+    - "contains_url"
+    - "avg_word_length"
+    - "special_char_count"
+  description:
+    - "desc_word_count"
+    - "desc_char_count"
+    - "desc_unique_word_count"
+    - "desc_contains_digits"
+    - "desc_uppercase_ratio"
+    - "desc_contains_url"
+    - "desc_avg_word_length"
+    - "desc_special_char_count"
+  additional:
+    - "is_description_empty"
+
+# One-Hot Encoding Parameters
+one_hot_encoding:
+  nominal_features:
+    - "ISSUE_TYPE"
+    - "ISSUE_CATEGORY"
+    - "ISSUE_SUB_CATEGORY"
+    - "COMPONENT"
+  high_cardinality_threshold: 50  # If >50 unique values, apply frequency filtering
+  min_frequency: 10  # Rare categories (<10 occurrences) → "Other"
+  handle_unknown: "Unknown"
+
+# Machine Learning Models
+
+# Random Forest
+random_forest:
+  randomized_search:
+    n_iter: 50
+    cv: 3
+    scoring: "f1_macro"
+    n_jobs: -1
+    random_state: 42
+    verbose: 1
+  param_distributions:
+    n_estimators: [100, 200, 300, 500]
+    max_depth: [10, 20, 30, 40, null]
+    min_samples_split: [2, 5, 10, 15]
+    min_samples_leaf: [1, 2, 4, 8]
+    max_features: ["sqrt", "log2", null]
+    bootstrap: [true, false]
+  final_params:
+    random_state: 42
+    class_weight: null  # SMOTE already applied
+    n_jobs: -1
+
+# XGBoost
+xgboost:
+  randomized_search:
+    n_iter: 50
+    cv: 3
+    scoring: "f1_macro"
+    n_jobs: -1
+    random_state: 42
+    verbose: 1
+  param_distributions:
+    n_estimators: [100, 200, 300, 500]
+    max_depth: [3, 5, 7, 9, 11]
+    learning_rate: [0.01, 0.05, 0.1, 0.2]
+    subsample: [0.6, 0.7, 0.8, 0.9, 1.0]
+    colsample_bytree: [0.6, 0.7, 0.8, 0.9, 1.0]
+    gamma: [0, 0.1, 0.2, 0.5]
+    min_child_weight: [1, 3, 5, 7]
+  final_params:
+    random_state: 42
+    objective: "multi:softmax"
+    num_class: 5
+    eval_metric: "mlogloss"
+    use_label_encoder: false
+
+# Fuzzy Logic Parameters
+fuzzy:
+  type: "Type-1 Mamdani"
+  membership_function: "triangular"
+  inference_method: "min-max"  # Min for AND, Max for OR
+  aggregation_method: "max"
+  defuzzification_method: "centroid"
+  
+  # Input variables (examples, will be defined in code)
+  input_variables:
+    urgency:
+      universe: [0, 3]
+      terms: ["Unknown", "Low", "Medium", "High"]
+    impact:
+      universe: [0, 3]
+      terms: ["Unknown", "Low", "Medium", "High"]
+    comment_count:
+      universe: [0, 50]  # Will be adjusted based on data
+      terms: ["Low", "Medium", "High"]
+  
+  # Output variable
+  output_variable:
+    priority:
+      universe: [0, 4]
+      terms: ["Trivial", "Minor", "Major", "Critical", "Blocker"]
+
+# Evaluation Metrics
+metrics:
+  primary:
+    - "macro_f1"
+    - "weighted_f1"
+    - "cohen_kappa"
+  secondary:
+    - "accuracy"  # Reported but not primary due to class imbalance
+    - "precision_per_class"
+    - "recall_per_class"
+    - "f1_per_class"
+
+# Visualization Settings
+visualization:
+  dpi: 300
+  figsize: [10, 8]
+  style: "seaborn-v0_8-darkgrid"
+  color_palette: "Set2"
+  save_format: "png"
+
+# Logging
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  log_file: "pipeline.log"

@@ -1,0 +1,107 @@
+# Datasets (DO NOT COMMIT)
+*.xls
+*.xlsx
+*.parquet
+*.csv
+*.tsv
+*.json
+jira_data*
+data/
+!data/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual Environments
+venv/
+ENV/
+env/
+.venv
+
+# Model Files (Generated)
+*.pkl
+*.pth
+*.h5
+*.hdf5
+*.ckpt
+*.pt
+*.model
+models/
+!models/.gitkeep
+
+# Experimental Results (Generated)
+experiments/
+results/
+plots/
+!experiments/.gitkeep
+!results/.gitkeep
+!plots/.gitkeep
+
+# Logs
+*.log
+logs/
+pipeline.log
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Jupyter Notebooks
+.ipynb_checkpoints/
+*.ipynb
+
+# Test Coverage
+htmlcov/
+.tox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+.hypothesis/
+.pytest_cache/
+
+# MyPy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Environment Variables
+.env
+.env.local
+
+# Temporary Files
+*.tmp
+*.bak
+*.swp
+temp/
+tmp/
+
+# OS
+Thumbs.db
+.DS_Store
